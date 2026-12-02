@@ -96,7 +96,7 @@ Ensuite, toujours : `node outils/construire.mjs`, puis `node outils/verifier.mjs
 - Envoyer un **User-Agent de navigateur**. Sans lui, beaucoup de sites renvoient 403 :
   `curl -sL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36" …`
   Les scripts de `outils/` le font déjà.
-- **Ne jamais contourner une protection anti-robots** (Cloudflare, Anubis, page « requires JS enabled and cookies »). On s'arrête, on note le blocage dans le journal, et la recherche passe dans un ticket `navigateur` : le responsable de l'arbre la fait dans son navigateur, ou Claude dans ce navigateur, avec lui ou elle.
+- **Ne jamais contourner une protection anti-robots** (Cloudflare, Anubis, page « requires JS enabled and cookies »). On s'arrête, on note le blocage dans le journal, et la recherche passe dans un ticket `navigateur` : le responsable de l'arbre la fait dans son navigateur, ou Claude dans ce navigateur, avec lui ou elle. Quand une case « je ne suis pas un robot » ou un captcha bloque une recherche faite dans ce navigateur, Claude demande au responsable de faire la vérification (adresse exacte, onglet laissé ouvert), puis reprend.
 - Si le proxy d'une session refuse un hôte (403 au CONNECT, message `[agent-proxy]`), noter le nom exact de l'hôte et passer à autre chose.
 - Playwright (installé dans les sessions cloud) sert aux visionneuses en JavaScript, pas à passer une protection.
 - Taille des images : demander une taille raisonnable (Antenati : 1600 px de large). La taille maximale déclenche parfois une protection.

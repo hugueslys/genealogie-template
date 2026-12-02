@@ -24,7 +24,7 @@ l'objectif, les pistes et le ticket : tout le reste est ici.
 - Taille raisonnable des images : 1600 px de large au plus. Toute image gardée passe par `python3 -I outils/image.py <source> actes/<nom>.jpg [--recadrer x0,y0,x1,y1]`, puis est commitée avec la fiche qui la cite (les images sont versionnées dans `actes/`, `lieux/` et `photos/`).
 - Note **chaque vue lue** dans la fiche de lecture du registre (`recherches/lectures/`), même sans résultat : la recherche suivante ne la relira pas.
 - **Règle d'arrêt** : si une piste n'a plus de registre en ligne pour la période (registres lus en entier, années manquantes, site fermé ou protégé), écris-la dans la ligne « Épuisé en ligne » du fichier de ta région et arrête-la. Ce qui demande un navigateur humain va dans la section « À faire avec un compte ou un navigateur humain » du fichier de ta région, avec la recherche précise (et un ticket `navigateur`).
-- **Ne jamais contourner une protection anti-robots** (Cloudflare, Anubis, captcha, « requires JS and cookies »).
+- **Ne jamais contourner une protection anti-robots** (Cloudflare, Anubis, captcha, « requires JS and cookies »). Dans le navigateur du responsable de l'arbre, une case « je ne suis pas un robot » ou un captcha ne se coche jamais : arrête cette piste, garde l'onglet ouvert et mets dans ton rapport l'adresse exacte et ce qu'il y avait à lire derrière. Le responsable fait la vérification lui-même, puis la recherche reprend.
 
 ## 4. Preuve
 - Chaque fait cite sa source précise (archive, cote, registre, année, numéro d'acte, vue, URL) et, si possible, une image dans `actes/`.
