@@ -26,6 +26,7 @@
 - outils/consolider.mjs
 - outils/controle-conversion.mjs
 - outils/migrer-liens.mjs
+- outils/frontiere.mjs
 
 # Méthode
 + recherches/METHODE.md
