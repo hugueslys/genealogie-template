@@ -160,6 +160,28 @@ for (const [id, p] of Object.entries(P)) {
   if (liens) for (const k of Object.keys(liens)) if (!["pere", "mere"].includes(k)) signaler(ERR, "preuve", id, `liens.${k} : seules les clés pere et mere sont permises.`);
   (p.unions || []).forEach((u, i) => { if (u && u.lien) controlerLien(id, p, u.lien, `unions[${i}].lien${u.conjoint ? ` (${u.conjoint})` : ""}`); });
 }
+// Barème (METHODE.md, « Nature de la preuve ») : un lien direct vaut A seulement par le baptême, la naissance ou le mariage
+// de la personne elle-même ; son décès (sépulture, inhumation) ou l'acte d'un proche (baptême d'un enfant, d'un petit-enfant) donnent B.
+// Repérage par le début du texte des sources citées dans liens.<role>.src : il manque les cas qu'un texte ne dit pas.
+const sansAccent = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const SRC_DECES = /^(?:(?:acte|extrait|copie|transcription|relev[ée]|registre)\s+(?:de\s+|d'|du\s+)?)?(?:s[ée]pulture|inhumation|d[ée]c[èe]s|[óo]bito|atto di morte|defunci[óo]n|sepultura)\b/i;
+const SRC_BAPTEME_DE = /^(?:acte de\s+)?(?:bapt[êe]me|naissance|batismo|bautismo|nascita)\s+(?:de|d'|di|du)\s+(\p{Lu}[\p{L}'-]*)(?:\s+(\p{Lu}[\p{L}'-]*))?/iu;
+function sourceDuBareme(p, t) {
+  t = String(t || "").trim();
+  if (SRC_DECES.test(t)) return "décès";
+  const m = t.match(SRC_BAPTEME_DE);
+  if (!m) return null;
+  const mots = new Set(sansAccent(`${p.prenoms} ${p.nom} ${p.nomNaissance || ""}`).replace(/[()?,]/g, " ").split(/[\s-]+/).filter(w => w.length > 1));
+  const proche = [m[1], m[2]].filter(Boolean).map(sansAccent).every(w => ![...mots].some(x => x.startsWith(w.slice(0, 4)) || w.startsWith(x.slice(0, 4))));
+  return proche ? "acte d'un proche" : null;
+}
+for (const [id, p] of Object.entries(P)) for (const role of ["pere", "mere"]) {
+  const L = p.liens && p.liens[role];
+  if (!L || L.fiab !== "A" || L.preuve !== "directe" || !Array.isArray(L.src) || !L.src.length) continue;
+  const genres = L.src.map(i => sourceDuBareme(p, ((p.sources || [])[i - 1] || {}).texte));
+  if (genres.every(Boolean))
+    signaler(AV, "bareme", id, `liens.${role} en A, mais ses sources sont seulement ${[...new Set(genres)].join(" et ")} : B selon le barème (METHODE.md, « Nature de la preuve »), sauf à citer le baptême, la naissance ou le mariage de la personne.`);
+}
 // Règle de non-remontée : on ne remonte pas au-dessus d'un lien C ou D tant qu'il n'est pas confirmé.
 const ancetresDe = (id, vus = new Set()) => {
   for (const par of existe(id) ? [P[id].pere, P[id].mere] : []) if (par && existe(par) && !vus.has(par)) { vus.add(par); ancetresDe(par, vus); }
@@ -321,7 +343,7 @@ for (const [id, p] of Object.entries(P)) {
 
 // ---------- Sortie ----------
 const ordre = { [ERR]: 0, [AV]: 1 };
-const PRIO = ["execution", "fichier", "structure", "racine", "lien", "id", "cycle", "sexe", "fiab", "preuve", "remontee", "generation", "image", "lieux", "dates", "age", "conjoint", "source", "lieu", "orpheline", "taille"];
+const PRIO = ["execution", "fichier", "structure", "racine", "lien", "id", "cycle", "sexe", "fiab", "preuve", "bareme", "remontee", "generation", "image", "lieux", "dates", "age", "conjoint", "source", "lieu", "orpheline", "taille"];
 problemes.sort((a, b) => ordre[a.niveau] - ordre[b.niveau] || PRIO.indexOf(a.type) - PRIO.indexOf(b.type) || String(a.id).localeCompare(String(b.id)));
 const nbErr = problemes.filter(p => p.niveau === ERR).length;
 const nbAv = problemes.length - nbErr;
@@ -331,7 +353,7 @@ for (const p of problemes) parType[`${p.niveau} ${p.type}`] = (parType[`${p.nive
 if (JSON_OUT) {
   console.log(JSON.stringify({ personnes: Object.keys(P).length, erreurs: nbErr, avertissements: nbAv, parType, problemes }, null, 2));
 } else {
-  const LIB = { execution: "fichier JS qui ne s'exécute pas", fichier: "fichier manquant", structure: "structure invalide", racine: "racine", lien: "lien parent/conjoint cassé", id: "identifiant inconnu (actes, vues, récits)", cycle: "cycle d'ascendance", sexe: "sexe incohérent", fiab: "fiabilité invalide", preuve: "preuve d'un lien de parenté", remontee: "remontée sur lien faible (C ou D)", generation: "parents connus sans fiche", image: "image absente", lieux: "répertoire des lieux", dates: "dates incohérentes", age: "âge déclaré incohérent", conjoint: "conjoint non réciproque", source: "fiche sans source", lieu: "lieu non reconnu", orpheline: "image d'acte orpheline", taille: "image de plus de 1 Mo" };
+  const LIB = { execution: "fichier JS qui ne s'exécute pas", fichier: "fichier manquant", structure: "structure invalide", racine: "racine", lien: "lien parent/conjoint cassé", id: "identifiant inconnu (actes, vues, récits)", cycle: "cycle d'ascendance", sexe: "sexe incohérent", fiab: "fiabilité invalide", preuve: "preuve d'un lien de parenté", bareme: "lien A au-dessus du barème (décès, acte d'un proche)", remontee: "remontée sur lien faible (C ou D)", generation: "parents connus sans fiche", image: "image absente", lieux: "répertoire des lieux", dates: "dates incohérentes", age: "âge déclaré incohérent", conjoint: "conjoint non réciproque", source: "fiche sans source", lieu: "lieu non reconnu", orpheline: "image d'acte orpheline", taille: "image de plus de 1 Mo" };
   console.log(`Vérification de ${Object.keys(P).length} fiches : ${nbErr} erreur(s), ${nbAv} avertissement(s).`);
   for (const [k, v] of Object.entries(parType)) { const [niv, t] = k.split(" "); console.log(`  ${niv.padEnd(13)} ${String(v).padStart(4)}  ${LIB[t] || t}`); }
   if (problemes.length) console.log("");

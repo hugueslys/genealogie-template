@@ -39,7 +39,7 @@ La fiabilité se note **par lien**, pas seulement par fiche. `fiab` reste celle 
 - `src` : numéros (à partir de 1) des sources de la fiche qui portent le lien.
 - `lienParents` (texte libre, facultatif) : sur le site, il n'est pas affiché quand chaque parent a un raisonnement.
 - Commande : `node outils/fiche.mjs lien <id> pere|mere|union:<conjoint> '<json>'` (`null` pour retirer ; les valeurs sont contrôlées).
-- `verifier.mjs` : avertissement pour un parent sans `liens.<role>` ; erreur pour une valeur invalide, un `src` hors des sources ou un raisonnement manquant ; avertissement « remontée sur lien faible » quand un lien C ou D a des ancêtres au-dessus.
+- `verifier.mjs` : avertissement pour un parent sans `liens.<role>` ; erreur pour une valeur invalide, un `src` hors des sources ou un raisonnement manquant ; avertissement « remontée sur lien faible » quand un lien C ou D a des ancêtres au-dessus. Avertissement « barème » quand un lien A ne cite qu'un décès (sépulture, inhumation) ou l'acte d'un proche (« Baptême de <autre prénom> ») : il vaut B (`recherches/METHODE.md`, « Nature de la preuve »).
 - Site : sous « Filiation avec ses parents », une ligne par parent (pastille, niveau du lien, nature de la preuve, renvois aux sources) et le raisonnement repliable ; dans l'arbre, trait en pointillé pour un lien C ou D. Partages : `liens` est gardé pour les parents du partage ; un raisonnement qui cite une personne hors du partage est remplacé par une mention neutre.
 - Un acte : `{ "titre", "source"?, "url" (ou null), "image" ("actes/….jpg"), "douteux"? }`.
 - JSON en UTF-8, indentation 2, accents non échappés ; les petits objets et listes tiennent sur une ligne.
