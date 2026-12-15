@@ -27,6 +27,8 @@
 - outils/controle-conversion.mjs
 - outils/migrer-liens.mjs
 - outils/frontiere.mjs
+# Vidéo privée du projet d'origine : son récit, ses réglages et ses contrôles sont ceux de la famille (accord du responsable du projet d'origine, 15/12/2026)
+- outils/video/**
 
 # Méthode
 + recherches/METHODE.md
